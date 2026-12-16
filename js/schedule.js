@@ -116,6 +116,8 @@ function renderItems(container, items, dayName) {
     });
 }
 
+
+
 async function loadSchedule() {
     const params = new URLSearchParams(window.location.search);
     const fixedDay = document.body.dataset.day;
@@ -159,5 +161,76 @@ async function loadSchedule() {
         note.textContent = "The schedule could not be loaded. Please try again later.";
     }
 }
+
+
+/* =================================
+   PROFILE DROPDOWN - RELIABLE VERSION
+================================= */
+
+document.addEventListener("click", function (event) {
+
+    const profileButton = event.target.closest("#profile-button");
+    const profileDropdown = document.getElementById("profile-dropdown");
+
+    if (!profileDropdown) return;
+
+    // Profile button was clicked
+    if (profileButton) {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        const currentlyOpen = !profileDropdown.hidden;
+
+        profileDropdown.hidden = currentlyOpen;
+
+        profileButton.setAttribute(
+            "aria-expanded",
+            String(!currentlyOpen)
+        );
+
+        console.log(
+            "Profile dropdown:",
+            currentlyOpen ? "closed" : "opened"
+        );
+
+        return;
+    }
+
+    // Close dropdown when clicking outside
+    if (!event.target.closest("#profile-menu")) {
+
+        profileDropdown.hidden = true;
+
+        const button = document.getElementById("profile-button");
+
+        if (button) {
+            button.setAttribute("aria-expanded", "false");
+        }
+    }
+
+});
+
+// Close dropdown with Escape
+document.addEventListener("keydown", function (event) {
+
+    if (event.key !== "Escape") return;
+
+    const profileDropdown = document.getElementById("profile-dropdown");
+    const profileButton = document.getElementById("profile-button");
+
+    if (!profileDropdown || profileDropdown.hidden) return;
+
+    profileDropdown.hidden = true;
+
+    if (profileButton) {
+        profileButton.setAttribute("aria-expanded", "false");
+        profileButton.focus();
+    }
+
+});
+
+console.log("Profile dropdown functionality loaded.");
+
 
 loadSchedule();

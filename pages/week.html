@@ -7,13 +7,34 @@
     <link rel="stylesheet" href="./css/style.css">
 </head>
 <body class="schedule-page">
-    <nav class="day-nav" aria-label="Jump to weekday">
-        <a href="#monday">Monday</a>
-        <a href="#tuesday">Tuesday</a>
-        <a href="#wednesday">Wednesday</a>
-        <a href="#thursday">Thursday</a>
-        <a href="#friday">Friday</a>
-    </nav>
+    
+<nav class="day-nav" aria-label="Select a weekday">
+    <a href="./day.html?day=monday" data-day-link="monday" aria-label="Monday">
+        <span class="full-day">Monday</span>
+        <span class="short-day" aria-hidden="true">Mon</span>
+    </a>
+
+    <a href="./day.html?day=tuesday" data-day-link="tuesday" aria-label="Tuesday">
+        <span class="full-day">Tuesday</span>
+        <span class="short-day" aria-hidden="true">Tue</span>
+    </a>
+
+    <a href="./day.html?day=wednesday" data-day-link="wednesday" aria-label="Wednesday">
+        <span class="full-day">Wednesday</span>
+        <span class="short-day" aria-hidden="true">Wed</span>
+    </a>
+
+    <a href="./day.html?day=thursday" data-day-link="thursday" aria-label="Thursday">
+        <span class="full-day">Thursday</span>
+        <span class="short-day" aria-hidden="true">Thu</span>
+    </a>
+
+    <a href="./day.html?day=friday" data-day-link="friday" aria-label="Friday">
+        <span class="full-day">Friday</span>
+        <span class="short-day" aria-hidden="true">Fri</span>
+    </a>
+</nav>
+
 
     <main>
         <h1>Weekly Schedule</h1>

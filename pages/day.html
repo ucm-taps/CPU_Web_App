@@ -10,15 +10,35 @@
 
 <body class="schedule-page">
 
+    
     <nav class="day-nav" aria-label="Select a weekday">
-        <a href="./day.html?day=monday" data-day-link="monday">Monday</a>
-        <a href="./day.html?day=tuesday" data-day-link="tuesday">Tuesday</a>
-        <a href="./day.html?day=wednesday" data-day-link="wednesday">Wednesday</a>
-        <a href="./day.html?day=thursday" data-day-link="thursday">Thursday</a>
-        <a href="./day.html?day=friday" data-day-link="friday">Friday</a>
+        <a href="./day.html?day=monday" data-day-link="monday">
+            <span class="full-day">Monday</span>
+            <span class="short-day" aria-hidden="true">Mon</span>
+        </a>
+        <a href="./day.html?day=tuesday" data-day-link="tuesday">
+            <span class="full-day">Tuesday</span>
+            <span class="short-day" aria-hidden="true">Tue</span>
+        </a>
+        <a href="./day.html?day=wednesday" data-day-link="wednesday">
+            <span class="full-day">Wednesday</span>
+            <span class="short-day" aria-hidden="true">Wed</span>
+        </a>
+        <a href="./day.html?day=thursday" data-day-link="thursday">
+            <span class="full-day">Thursday</span>
+            <span class="short-day" aria-hidden="true">Thu</span>
+        </a>
+        <a href="./day.html?day=friday" data-day-link="friday">
+            <span class="full-day">Friday</span>
+            <span class="short-day" aria-hidden="true">Fri</span>
+        </a>
     </nav>
 
+
+    
+    
     <div class="profile-menu" id="profile-menu">
+
         <button
             class="profile-button"
             id="profile-button"
@@ -28,14 +48,41 @@
             aria-expanded="false"
             aria-controls="profile-dropdown"
         >
-            <span aria-hidden="true">P</span>
+            <span id="profile-initials" aria-hidden="true">?</span>
         </button>
-        <div class="profile-dropdown" id="profile-dropdown" aria-labelledby="profile-button" hidden>
+
+        <div
+            class="profile-dropdown"
+            id="profile-dropdown"
+            aria-labelledby="profile-button"
+            hidden
+        >
             <p id="profile-account-status">Checking account...</p>
-            <a id="admin-view-link" href="./admin.html" hidden>Admin view</a>
-            <a id="sign-in-link" href="../index.html" hidden>Sign in</a>
+
+            <hr class="profile-divider">
+
+            <a id="admin-view-link" href="./admin.html" hidden>
+                Admin View
+            </a>
+
+            <a id="sign-in-link" href="../index.html" hidden>
+                Sign In
+            </a>
+
+            <button
+                type="button"
+                id="profile-signout-button"
+                class="profile-signout"
+                hidden
+            >
+                Sign Out
+            </button>
+
         </div>
+
     </div>
+
+
 
     <main>
         <h1 id="schedule-title">Daily Schedule</h1>
@@ -50,7 +97,7 @@
         </section>
     </main>
 
-    <a class="back-btn" href="../index.html">Back to home</a>
+    <!--<a class="back-btn" href="../index.html">Back to home</a>-->
 
     <!-- SUPABASE CONNECTION -->
     <script type="module">
@@ -65,10 +112,171 @@
         const SUPABASE_ANON_KEY =
             "sb_publishable_N_Er4KTU4o4GNh83hcA7wQ_zBRnuKT7";
 
+        // LOCATION STORAGE MODE
+        // true  = Pickup and Dropoff are foreign keys
+        // false = Pickup and Dropoff are stored as strings
+
+        const USE_LOCATION_FOREIGN_KEYS = false;
+
         const supabase = createClient(
             SUPABASE_URL,
             SUPABASE_ANON_KEY
         );
+        
+        
+        // =================================
+        // PROFILE ACCOUNT INFORMATION
+        // =================================
+
+        async function loadProfileInformation() {
+
+            const accountStatus =
+                document.getElementById("profile-account-status");
+
+            const initialsElement =
+                document.getElementById("profile-initials");
+
+            const adminLink =
+                document.getElementById("admin-view-link");
+
+            const signInLink =
+                document.getElementById("sign-in-link");
+
+            const signOutButton =
+                document.getElementById("profile-signout-button");
+
+            if (!accountStatus) return;
+
+            try {
+
+                const { data: authData, error: authError } =
+                    await supabase.auth.getUser();
+
+                if (authError) throw authError;
+
+                // SIGNED OUT
+                if (!authData.user) {
+
+                    accountStatus.textContent = "Not signed in";
+
+                    if (initialsElement) {
+                        initialsElement.textContent = "?";
+                    }
+
+                    adminLink.hidden = true;
+                    signInLink.hidden = false;
+                    signOutButton.hidden = true;
+
+                    return;
+                }
+
+                const email =
+                    authData.user.email?.trim().toLowerCase();
+
+                const { data: cpuUser, error: cpuError } =
+                    await supabase
+                        .from("user")
+                        .select("firstName, lastName, admin, email")
+                        .eq("email", email)
+                        .maybeSingle();
+
+                if (cpuError) throw cpuError;
+
+                if (!cpuUser) {
+
+                    accountStatus.textContent = email;
+
+                    if (initialsElement) {
+                        initialsElement.textContent = "?";
+                    }
+
+                    adminLink.hidden = true;
+                    signInLink.hidden = false;
+                    signOutButton.hidden = false;
+
+                    return;
+                }
+
+                const firstName = cpuUser.firstName || "";
+                const lastName = cpuUser.lastName || "";
+
+                const fullName =
+                    `${firstName} ${lastName}`.trim();
+
+                // SET ACCOUNT NAME
+                accountStatus.textContent = fullName || email;
+
+                // SET INITIALS
+                const initials =
+                    `${firstName.trim().charAt(0)}${lastName.trim().charAt(0)}`
+                        .toUpperCase();
+
+                if (initialsElement) {
+                    initialsElement.textContent = initials || "?";
+                }
+
+                // SET MENU OPTIONS
+                adminLink.hidden = cpuUser.admin !== true;
+                signInLink.hidden = true;
+                signOutButton.hidden = false;
+
+                console.log("Profile information loaded:", cpuUser);
+
+            } catch (error) {
+
+                console.error("Profile loading error:", error);
+
+                accountStatus.textContent = "Unable to load account";
+
+            }
+
+        }
+
+        // LOAD PROFILE
+        loadProfileInformation();
+
+
+        // =================================
+        // SIGN OUT
+        // =================================
+
+        const profileSignOutButton =
+            document.getElementById("profile-signout-button");
+
+        if (profileSignOutButton) {
+
+            profileSignOutButton.addEventListener("click", async function() {
+
+                profileSignOutButton.disabled = true;
+                profileSignOutButton.textContent = "Signing out...";
+
+                try {
+
+                    const { error } = await supabase.auth.signOut();
+
+                    if (error) throw error;
+
+                    // Return to login page
+                    window.location.href = "../index.html";
+
+                } catch (error) {
+
+                    console.error("Sign out error:", error);
+
+                    profileSignOutButton.disabled = false;
+                    profileSignOutButton.textContent = "Sign Out";
+
+                    alert("Unable to sign out. Please try again.");
+
+                }
+
+            });
+
+        }
+
+
+        loadProfileInformation();
+
 
         // HTML ELEMENTS
 
@@ -160,31 +368,42 @@
 
         // GET AMBASSADOR ASSIGNMENTS
 
+        
         function getAmbassadorAssignments(column, userId, targetDate) {
 
-            return supabase
-                .from("cpuHeaders")
-                .select(`
-                    id,
-                    Status,
-                    Day,
-                    Comments,
-                    participant:cpuClient!cpuHeaders_Participant_fkey (
-                        firstName,
-                        lastName
-                    ),
+            const baseQuery = `
+                id,
+                Status,
+                Day,
+                Comments,
+                participant:cpuClient!cpuHeaders_Participant_fkey (
+                    firstName,
+                    lastName
+                )
+            `;
+
+            const locationQuery = USE_LOCATION_FOREIGN_KEYS
+                ? `,
                     pickupLocation:location!cpuHeaders_Pickup_fkey (
                         loc_name
                     ),
                     dropoffLocation:location!cpuHeaders_Dropoff_fkey (
                         loc_name
                     )
-                `)
+                `
+                : `,
+                    Pickup,
+                    Dropoff
+                `;
+
+            return supabase
+                .from("cpuHeaders")
+                .select(baseQuery + locationQuery)
                 .eq("Day", targetDate)
                 .eq(column, userId)
                 .order("id");
-
         }
+
 
         // CREATE SAFE TEXT ELEMENT
 
@@ -331,7 +550,7 @@
                 if (assignments.length === 0) {
 
                     scheduleNote.textContent =
-                        `You have no assignments for ${selectedDay}.`;
+                        `You have no assignments for ${selectedDay.charAt(0).toUpperCase() + selectedDay.slice(1)}.`;
 
                     return;
 
@@ -352,11 +571,15 @@
                         ? `${entry.participant.firstName || ""} ${entry.participant.lastName || ""}`.trim()
                         : "Not assigned";
 
-                    const pickup =
-                        entry.pickupLocation?.loc_name || "Not assigned";
+                    // Get pickup and dropoff based on storage mode
 
-                    const dropoff =
-                        entry.dropoffLocation?.loc_name || "Not assigned";
+                    const pickup = USE_LOCATION_FOREIGN_KEYS
+                        ? entry.pickupLocation?.loc_name || "Not assigned"
+                        : entry.Pickup || "Not assigned";
+
+                    const dropoff = USE_LOCATION_FOREIGN_KEYS
+                        ? entry.dropoffLocation?.loc_name || "Not assigned"
+                        : entry.Dropoff || "Not assigned";
 
                     const heading = document.createElement("h2");
 
@@ -403,6 +626,6 @@
 
 
     </script>
-
+<script src="../js/profile-menu.js" defer></script>
 </body>
 </html>

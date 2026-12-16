@@ -3,178 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cart Schedule Uploader to Supabase</title>
-    <!-- SheetJS for parsing Excel files in the browser -->
+
+    <title>CPU Schedule Uploader</title>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --success: #16a34a;
-            --bg: #f8fafc;
-            --card-bg: #ffffff;
-            --text: #1e293b;
-            --border: #cbd5e1;
-        }
 
-        body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 2rem;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-
-        .card {
-            background: var(--card-bg);
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-            padding: 2rem;
-            margin-bottom: 1.5rem;
-        }
-
-        h1 {
-            margin-top: 0;
-            font-size: 1.75rem;
-            color: #0f172a;
-        }
-
-        .form-group {
-            margin-bottom: 1.25rem;
-        }
-
-        label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            font-size: 0.875rem;
-        }
-
-        input[type="text"], input[type="url"], input[type="file"] {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 0.95rem;
-            box-sizing: border-box;
-        }
-
-        input[type="file"] {
-            background: #f1f5f9;
-            cursor: pointer;
-        }
-
-        button {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 0.75rem 1.5rem;
-            font-size: 1rem;
-            font-weight: 600;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        button:hover {
-            background-color: var(--primary-hover);
-        }
-
-        button:disabled {
-            background-color: var(--border);
-            cursor: not-allowed;
-        }
-
-        .table-container {
-            max-height: 400px;
-            overflow-y: auto;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            margin-top: 1rem;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-            font-size: 0.875rem;
-        }
-
-        th, td {
-            padding: 0.75rem;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        th {
-            background-color: #f1f5f9;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-
-        #status-msg {
-            margin-top: 1rem;
-            font-weight: 600;
-            padding: 0.75rem;
-            border-radius: 6px;
-            display: none;
-        }
-
-        .success { background-color: #dcfce7; color: #166534; display: block !important; }
-        .error { background-color: #fee2e2; color: #991b1b; display: block !important; }
-        .info { background-color: #e0f2fe; color: #0369a1; display: block !important; }
-    </style>
+    <link rel="stylesheet" href="../css/style.css">
 </head>
-<body>
 
-<div class="container">
-    <div class="card">
-        <h1>Cart Schedule Uploader (cpuHeaders)</h1>
-        <p>Upload your Excel schedule sheet to parse dates/times and sync to your <code>cpuHeaders</code> table.</p>
+<body class="admin-page">
 
-        <!-- Supabase Configuration -->
-        <div class="form-group">
-            <label for="supabaseUrl">Supabase Project URL</label>
-            <input type="url" id="supabaseUrl" placeholder="https://your-project-id.supabase.co">
-        </div>
-        <div class="form-group">
-            <label for="supabaseKey">Supabase Anon / Service Role Key</label>
-            <input type="text" id="supabaseKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
-        </div>
-        <div class="form-group">
-            <label for="tableName">Supabase Table Name</label>
-            <input type="text" id="tableName" value="cpuHeaders" placeholder="cpuHeaders">
+    <div class="admin-container">
+
+        <div class="admin-card">
+
+            <h1>Cart Schedule Uploader</h1>
+
+            <p class="admin-description">
+                Upload the Excel sheet of the CPU schedule to the database!
+            </p>
+
+            <div class="admin-form-group">
+
+                <label for="excelFile">
+                    Select Excel File (.xlsx)
+                </label>
+
+                <input
+                    type="file"
+                    id="excelFile"
+                    accept=".xlsx, .xls"
+                >
+
+            </div>
+
+            <button id="uploadBtn" disabled>
+                Upload to Supabase
+            </button>
+
+            <div id="status-msg"></div>
+
         </div>
 
-        <!-- File Picker -->
-        <div class="form-group">
-            <label for="excelFile">Select Excel File (.xlsx)</label>
-            <input type="file" id="excelFile" accept=".xlsx, .xls">
+        <!-- DATA PREVIEW -->
+
+        <div class="admin-card" id="previewCard" hidden>
+
+            <h2>
+                Data Preview
+                (<span id="rowCount">0</span> rows found)
+            </h2>
+
+            <div class="admin-table-container">
+
+                <table id="previewTable">
+
+                    <thead>
+                        <tr id="tableHeaders"></tr>
+                    </thead>
+
+                    <tbody id="tableBody"></tbody>
+
+                </table>
+
+            </div>
+
         </div>
 
-        <button id="uploadBtn" disabled>Upload to Supabase</button>
-        <div id="status-msg"></div>
     </div>
-
-    <!-- Data Preview Card -->
-    <div class="card" id="previewCard" style="display: none;">
-        <h3>Data Preview (<span id="rowCount">0</span> rows found)</h3>
-        <div class="table-container">
-            <table id="previewTable">
-                <thead><tr id="tableHeaders"></tr></thead>
-                <tbody id="tableBody"></tbody>
-            </table>
-        </div>
-    </div>
-</div>
 
 <script>
     let parsedData = [];
+
+    // LOCATION STORAGE MODE
+    // true  = Store integer foreign keys
+    // false = Store location names as strings
+
+    const USE_LOCATION_FOREIGN_KEYS = false;
+    const supabaseUrl = "https://zimfwxbztbrqpthsnzri.supabase.co";
+    const supabaseKey = "sb_publishable_N_Er4KTU4o4GNh83hcA7wQ_zBRnuKT7";
+    const tableName = "cpuHeaders";
 
     const excelFileInput = document.getElementById('excelFile');
     const uploadBtn = document.getElementById('uploadBtn');
@@ -351,14 +258,14 @@
 
     
 uploadBtn.addEventListener('click', async function() {
-    const supabaseUrl = document.getElementById('supabaseUrl').value.trim();
+    /*const supabaseUrl = document.getElementById('supabaseUrl').value.trim();
     const supabaseKey = document.getElementById('supabaseKey').value.trim();
     const tableName = document.getElementById('tableName').value.trim();
 
     if (!supabaseUrl || !supabaseKey) {
         showStatus('Please fill in your Supabase credentials.', 'error');
         return;
-    }
+    }*/
 
     if (parsedData.length === 0) {
         showStatus('No data to upload.', 'error');
@@ -457,6 +364,39 @@ uploadBtn.addEventListener('click', async function() {
 
         console.log('Ambassadors retrieved:', users.length);
 
+        // Fetch locations
+        let locationMap = new Map();
+
+        if (USE_LOCATION_FOREIGN_KEYS) {
+
+            const locationResponse = await fetch(
+                `${supabaseUrl}/rest/v1/location?select=id,loc_name`,
+                { headers: supabaseHeaders }
+            );
+
+            const locationText = await locationResponse.text();
+
+            if (!locationResponse.ok) {
+                throw new Error(
+                    'Could not retrieve locations: ' + locationText
+                );
+            }
+
+            const locations = JSON.parse(locationText);
+
+            const normalizeLocation = name =>
+                String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+            locationMap = new Map(
+                locations.map(location => [
+                    normalizeLocation(location.loc_name),
+                    location.id
+                ])
+            );
+
+            console.log('Locations retrieved:', locations.length);
+        }
+
         // Create lookup maps
         const participantMap = new Map(
             participants.map(p => [fullName(p), p.id])
@@ -487,20 +427,24 @@ uploadBtn.addEventListener('click', async function() {
         };
 
         // Convert Excel records into database records
+        
         const uploadData = parsedData.map((row, index) => {
+
             const participantName = normalizeOptionalName(row['Participant']);
             const ambassadorName = normalizeOptionalName(row['TAPS Ambassador']);
             const backupName = normalizeOptionalName(row['Backup Ambassador']);
 
             const participantId = participantMap.get(participantName);
+
             const ambassadorId = ambassadorName
                 ? findUserId(ambassadorName)
                 : null;
+
             const backupId = backupName
                 ? findUserId(backupName)
                 : null;
 
-            // Validate lookups
+            // Validate participant and ambassador lookups
             if (participantName && participantId === undefined) {
                 throw new Error(
                     `Row ${index + 1}: Participant "${row['Participant']}" not found in cpuClient.`
@@ -519,17 +463,53 @@ uploadBtn.addEventListener('click', async function() {
                 );
             }
 
+            // Get pickup and dropoff
+            const pickupName = row['Pickup'] || null;
+            const dropoffName = row['Dropoff'] || null;
+
+            let pickupValue = pickupName;
+            let dropoffValue = dropoffName;
+
+            // Convert location names to integer foreign keys if enabled
+            if (USE_LOCATION_FOREIGN_KEYS) {
+
+                const normalizeLocation = name =>
+                    String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+                pickupValue = pickupName
+                    ? locationMap.get(normalizeLocation(pickupName))
+                    : null;
+
+                dropoffValue = dropoffName
+                    ? locationMap.get(normalizeLocation(dropoffName))
+                    : null;
+
+                if (pickupName && pickupValue === undefined) {
+                    throw new Error(
+                        `Row ${index + 1}: Pickup location "${pickupName}" not found in location table.`
+                    );
+                }
+
+                if (dropoffName && dropoffValue === undefined) {
+                    throw new Error(
+                        `Row ${index + 1}: Dropoff location "${dropoffName}" not found in location table.`
+                    );
+                }
+            }
+
             return {
                 "Status": row['Status'] || null,
                 "Participant": participantId ?? null,
                 "Day": row['Day'] ? row['Day'].split('T')[0] : null,
                 "TAPS Ambassador": ambassadorId ?? null,
                 "Backup Ambassador": backupId ?? null,
-                "Pickup": row['Pickup'] || null,
-                "Dropoff": row['Dropoff'] || null,
+                "Pickup": pickupValue,
+                "Dropoff": dropoffValue,
                 "Comments": row['Comments'] || null
             };
+
         });
+
 
         showStatus(`Uploading records to ${tableName}...`, 'info');
         const uploadPayload = JSON.stringify(uploadData, null, 2);
@@ -596,16 +576,17 @@ uploadBtn.addEventListener('click', async function() {
         uploadBtn.disabled = false;
     }
 });
-
+/*
         const supabaseUrl = document.getElementById('supabaseUrl').value.trim();
         const supabaseKey = document.getElementById('supabaseKey').value.trim();
         const tableName = document.getElementById('tableName').value.trim();
+        */
 
     function showStatus(message, type) {
         statusMsg.textContent = message;
         statusMsg.className = type;
     }
 </script>
-
+<script src="../js/profile-menu.js" defer></script>
 </body>
 </html>

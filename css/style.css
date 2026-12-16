@@ -377,37 +377,63 @@
     overflow-wrap: anywhere;
 }
 
-.day-nav a[aria-current="page"] {
-    background: rgba(255, 199, 44, 0.28);
-    color: #FFC72C;
-}
+
+
+
+/* =================================
+   TOP NAVIGATION
+================================= */
 
 .day-nav {
     position: fixed;
-    top: 20px;
-    left: 50%;
+    top: 12px;
+    left: 12px;
+    right: 68px;
     z-index: 1000;
+
     display: flex;
     align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    width: max-content;
-    max-width: calc(100% - 32px);
-    padding: 12px 16px;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+
+    width: auto;
+    max-width: none;
+    min-width: 0;
+
+    padding: 8px;
+    gap: 4px;
+
     border-radius: 24px;
     background: rgba(255, 255, 255, 0.15);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(10px);
-    transform: translateX(-50%);
+    transform: none;
 }
 
 .day-nav a {
-    padding: 7px 10px;
+    flex: 1;
+    min-width: 0;
+    padding: 9px 2px;
+
     border-radius: 16px;
     color: #FFFFFF;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    text-align: center;
     text-decoration: none;
+    white-space: nowrap;
+}
+
+.day-nav .full-day {
+    display: none;
+}
+
+.day-nav .short-day {
+    display: inline;
+}
+
+.day-nav a[aria-current="page"] {
+    background: rgba(255, 199, 44, 0.28);
+    color: #FFC72C;
 }
 
 .day-nav a:hover,
@@ -415,137 +441,529 @@
     background: rgba(255, 255, 255, 0.2);
 }
 
+/* =================================
+   PROFILE BUTTON
+================================= */
+
+
+/* =================================
+   PROFILE MENU
+================================= */
+
 .profile-menu {
     position: fixed;
-    top: 20px;
-    right: 24px;
+    top: 16px;
+    right: 12px;
     z-index: 1100;
 }
+
+/* PROFILE BUTTON */
 
 .profile-button {
     display: grid;
     width: 44px;
     height: 44px;
     place-items: center;
-    border: 1px solid rgba(255, 255, 255, 0.35);
+
+    border: 1px solid rgba(255, 255, 255, 0.4);
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.15);
-    color: #FFFFFF;
-    font-size: 1rem;
-    font-weight: 700;
+
+    background: #F2A900;
+    color: #003B5C;
+
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+
     cursor: pointer;
-    backdrop-filter: blur(10px);
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .profile-button:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: #FFC72C;
+    transform: scale(1.05);
 }
 
-.profile-button:focus-visible,
-.profile-dropdown a:focus-visible {
+.profile-button:focus-visible {
     outline: 3px solid #FFC72C;
     outline-offset: 3px;
 }
+
+/* PROFILE DROPDOWN */
 
 .profile-dropdown {
     position: absolute;
     top: calc(100% + 10px);
     right: 0;
+
     display: grid;
-    min-width: 170px;
-    gap: 4px;
-    padding: 8px;
+    width: 220px;
+    gap: 8px;
+    padding: 14px;
+
     border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 12px;
+    border-radius: 14px;
+
     background: #17313c;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
 }
 
 .profile-dropdown[hidden],
 .profile-dropdown [hidden] {
-    display: none;
+    display: none !important;
 }
 
+/* ACCOUNT NAME */
+
 .profile-dropdown p {
-    margin: 4px 8px;
-    opacity: 0.8;
+    margin: 4px 2px 6px;
+    padding: 4px 2px;
+
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
 }
+
+/* DIVIDER */
+
+.profile-divider {
+    width: 100%;
+    height: 1px;
+    margin: 0 0 5px;
+
+    border: none;
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* DROPDOWN LINKS */
 
 .profile-dropdown a {
     display: block;
-    padding: 9px 10px;
+    width: 100%;
+    padding: 11px 12px;
+
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 8px;
+
+    background: rgba(255, 255, 255, 0.1);
+
     color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
     text-decoration: none;
+
+    transition: background 0.2s ease;
 }
 
 .profile-dropdown a:hover {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.22);
 }
 
-.day-nav a:focus-visible,
-.back-btn:focus-visible {
+.profile-dropdown a:focus-visible {
     outline: 3px solid #FFC72C;
     outline-offset: 3px;
 }
 
-.back-btn {
-    position: fixed;
-    bottom: 20px;
-    left: 20px;
-    padding: 12px 20px;
-    border-radius: 30px;
-    background: linear-gradient(135deg, #36d1dc, #5b86e5);
+/* SIGN OUT BUTTON */
+
+.profile-signout {
+    width: 100%;
+    padding: 11px 12px;
+
+    border: 1px solid #ef4444;
+    border-radius: 8px;
+
+    background: #dc2626;
     color: #FFFFFF;
-    text-decoration: none;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.back-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+.profile-signout:hover {
+    background: #b91c1c;
+    transform: translateY(-1px);
 }
 
-@media (max-width: 700px) {
+.profile-signout:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.profile-signout:focus-visible {
+    outline: 3px solid #FFC72C;
+    outline-offset: 3px;
+}
+
+
+/* =================================
+   DESKTOP NAVIGATION
+================================= */
+
+@media (min-width: 701px) {
+
     .day-nav {
-        top: 12px;
-        left: 12px;
+        top: 20px;
+        left: 50%;
+        right: auto;
+
         width: max-content;
-        max-width: calc(100% - 76px);
-        justify-content: flex-start;
-        transform: none;
-    }
+        max-width: calc(100% - 100px);
+        padding: 12px 16px;
+        gap: 8px;
 
-    .profile-menu {
-        top: 12px;
-        right: 12px;
-    }
-}
-
-@media (max-width: 480px) {
-    .schedule-page {
-        padding: 130px 18px 80px;
-    }
-
-    .schedule-page h1 {
-        font-size: 2rem;
-    }
-
-    .day-nav {
-        gap: 2px;
-        padding: 8px;
+        justify-content: center;
+        transform: translateX(-50%);
     }
 
     .day-nav a {
-        padding: 6px;
-        font-size: 0.8rem;
+        flex: 0 0 auto;
+        padding: 7px 10px;
+    }
+
+    .day-nav .full-day {
+        display: inline;
+    }
+
+    .day-nav .short-day {
+        display: none;
+    }
+
+    .profile-menu {
+        top: 24px;
+        right: 24px;
     }
 }
+
 
 .error-message {
     color: #dc2626;
     font-size: 14px;
     margin: 8px 0;
     text-align: center;
+}
+
+
+
+
+/* =================================
+   ADMIN UPLOADER
+   UC MERCED CPU SCHEDULER THEME
+================================= */
+
+.admin-page {
+    min-height: 100vh;
+    margin: 0;
+    padding: 100px 25px 60px;
+
+    background: linear-gradient(
+        120deg,
+        #0f2027,
+        #203a43,
+        #2c5364
+    );
+
+    background-size: 300% 300%;
+    animation: gradientShift 12s ease infinite;
+
+    color: #FFFFFF;
+}
+
+.admin-container {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+/* ADMIN CARDS */
+
+.admin-card {
+    position: relative;
+    margin-bottom: 25px;
+    padding: 35px;
+
+    background: rgba(255, 255, 255, 0.13);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-top: 4px solid #F2A900;
+
+    border-radius: 18px;
+
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+}
+
+/* HEADINGS */
+
+.admin-card h1 {
+    margin: 0 0 15px;
+
+    color: #FFFFFF;
+    font-size: 2rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.admin-card h2 {
+    margin: 0 0 20px;
+
+    color: #FFC72C;
+    font-size: 1.4rem;
+}
+
+.admin-description {
+    margin: 0 0 28px;
+
+    color: rgba(255, 255, 255, 0.85);
+    text-align: center;
+    line-height: 1.6;
+}
+
+.admin-card code {
+    color: #FFC72C;
+    font-weight: 600;
+}
+
+/* FORM */
+
+.admin-form-group {
+    margin-bottom: 24px;
+}
+
+.admin-form-group label {
+    display: block;
+    margin-bottom: 10px;
+
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* FILE INPUT */
+
+.admin-form-group input[type="file"] {
+    display: block;
+    width: 100%;
+
+    padding: 13px;
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 9px;
+
+    background: rgba(255, 255, 255, 0.12);
+
+    color: #FFFFFF;
+    font-size: 14px;
+
+    cursor: pointer;
+}
+
+.admin-form-group input[type="file"]::file-selector-button {
+    margin-right: 15px;
+    padding: 9px 14px;
+
+    border: none;
+    border-radius: 7px;
+
+    background: #F2A900;
+    color: #003B5C;
+
+    font-weight: 700;
+    cursor: pointer;
+
+    transition: background 0.2s ease;
+}
+
+.admin-form-group input[type="file"]::file-selector-button:hover {
+    background: #FFC72C;
+}
+
+/* UPLOAD BUTTON */
+
+.admin-page #uploadBtn {
+    display: block;
+    width: 100%;
+
+    padding: 14px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: #F2A900;
+    color: #003B5C;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.admin-page #uploadBtn:hover:not(:disabled) {
+    background: #FFC72C;
+    transform: translateY(-2px);
+
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+}
+
+.admin-page #uploadBtn:disabled {
+    background: #64748b;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.admin-page #uploadBtn:focus-visible {
+    outline: 3px solid #FFC72C;
+    outline-offset: 3px;
+}
+
+/* STATUS MESSAGES */
+
+.admin-page #status-msg {
+    display: none;
+
+    margin-top: 20px;
+    padding: 14px;
+
+    border-radius: 9px;
+
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.admin-page #status-msg.success {
+    display: block !important;
+    background: rgba(22, 163, 74, 0.2);
+    border: 1px solid #16a34a;
+    color: #bbf7d0;
+}
+
+.admin-page #status-msg.error {
+    display: block !important;
+    background: rgba(220, 38, 38, 0.2);
+    border: 1px solid #dc2626;
+    color: #fecaca;
+}
+
+.admin-page #status-msg.info {
+    display: block !important;
+    background: rgba(14, 165, 233, 0.2);
+    border: 1px solid #0ea5e9;
+    color: #bae6fd;
+}
+
+/* PREVIEW CARD */
+
+.admin-card#previewCard[hidden] {
+    display: none;
+}
+
+.admin-card#previewCard:not([hidden]) {
+    display: block;
+}
+
+/* TABLE CONTAINER */
+
+.admin-table-container {
+    width: 100%;
+    max-height: 450px;
+
+    overflow: auto;
+
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+
+    background: rgba(0, 0, 0, 0.12);
+}
+
+/* PREVIEW TABLE */
+
+.admin-page #previewTable {
+    width: 100%;
+    border-collapse: collapse;
+
+    color: #FFFFFF;
+    font-size: 13px;
+    text-align: left;
+}
+
+.admin-page #previewTable th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+
+    padding: 13px 12px;
+
+    background: #F2A900;
+    color: #003B5C;
+
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-page #previewTable td {
+    padding: 12px;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+
+    color: rgba(255, 255, 255, 0.9);
+    white-space: nowrap;
+}
+
+.admin-page #previewTable tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.admin-page #previewTable tbody tr:hover {
+    background: rgba(255, 199, 44, 0.12);
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+
+    .admin-page {
+        padding: 85px 15px 35px;
+    }
+
+    .admin-card {
+        padding: 25px 18px;
+        border-radius: 14px;
+    }
+
+    .admin-card h1 {
+        font-size: 1.5rem;
+    }
+
+    .admin-card h2 {
+        font-size: 1.2rem;
+    }
+
+    .admin-page #previewTable {
+        font-size: 12px;
+    }
+
+    .admin-page #previewTable th,
+    .admin-page #previewTable td {
+        padding: 10px;
+    }
 }
